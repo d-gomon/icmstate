@@ -14,7 +14,6 @@ Description: Allows for the non-parametric estimation of transition intensities 
 License: GPL (>= 2)
 Imports: 
     Rcpp,
-    RcppEigen,
     mstate,
     prodlim,
     igraph (>= 1.3.0),
