@@ -45,28 +45,38 @@ import(survival)
 importFrom(JOPS,bbase)
 importFrom(Rcpp,sourceCpp)
 importFrom(deSolve,ode)
-importFrom(igraph,all_simple_paths)
-importFrom(igraph,graph_from_adjacency_matrix)
-importFrom(igraph,is_dag)
-importFrom(msm,crudeinits.msm)
-importFrom(msm,pmatrix.msm)
-importFrom(mstate,msfit)
-importFrom(mstate,probtrans)
-importFrom(mstate,to.trans2)
+importFrom(igraph,
+  all_simple_paths,
+  graph_from_adjacency_matrix,
+  is_dag
+)
+importFrom(msm,
+  crudeinits.msm,
+  pmatrix.msm
+)
+importFrom(mstate,
+  msfit,
+  probtrans,
+  to.trans2
+)
 importFrom(prodlim,row.match)
-importFrom(stats,approx)
-importFrom(stats,as.formula)
-importFrom(stats,formula)
-importFrom(stats,model.frame)
-importFrom(stats,model.matrix)
-importFrom(stats,predict)
-importFrom(stats,pweibull)
-importFrom(stats,rbeta)
-importFrom(stats,runif)
-importFrom(stats,rweibull)
-importFrom(stats,terms)
-importFrom(utils,hashtab)
-importFrom(utils,modifyList)
-importFrom(utils,sethash)
-importFrom(utils,tail)
+importFrom(stats,
+  approx,
+  as.formula,
+  formula,
+  model.frame,
+  model.matrix,
+  predict,
+  pweibull,
+  rbeta,
+  runif,
+  rweibull,
+  terms
+)
+importFrom(utils,
+  hashtab,
+  modifyList,
+  sethash,
+  tail
+)
 useDynLib(icmstate, .registration = TRUE)

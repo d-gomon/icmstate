@@ -11,7 +11,7 @@ interval-censored multi-state models
 }
 \details{
 Allows for the estimation of transition intensities in interval-censored
-multi-state models using the approach of Gomon and Putter (2024) (Multinomial likelihood) or 
+multi-state models using the approach of Gomon and Putter (2025) (Multinomial likelihood) or 
 Gu et al. (2023) (Poisson likelihood).
 }
 \references{
@@ -21,7 +21,7 @@ interval-censored multistate data, Biometrika, Nov. 2023, doi:10.1093/biomet/asa
 
 D. Gomon and H. Putter, 
 Non-parametric estimation of transition intensities in interval censored Markov multi-state models without loops,
-arXiv, 2024, doi:10.48550/arXiv.2409.07176
+Statistics in Medicine, 2025, doi:10.1002/sim.70225
 }
 \author{
 Maintainer: Daniel Gomon <dgstatsoft@gmail.com> [aut, cre] \cr

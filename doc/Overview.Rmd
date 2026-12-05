@@ -167,7 +167,7 @@ The transition intensities are estimated using an EM algorithm. Two approaches a
 
 | Method          | Likelihood    | Exactly observed states  | R function |
 | ----------------|---------| ------------| -------------- |
-| @GomonPutter2024  | Multinomial| Implemented | `npmsm(..., method = "multinomial")` |
+| @GomonPutter2025  | Multinomial| Implemented | `npmsm(..., method = "multinomial")` |
 | @Gu2023        | Poisson    | Not implemented | `npmsm(..., method = "poisson")` |
 
 
@@ -177,7 +177,7 @@ Although the two methods usually yield similar estimates, there are some pros an
 * The Poisson EM estimator has been shown to be consistent for the cumulative intensities when subjects can start in all non-absorbing states. This is not likely to be true for most panel data.
 * The Multinomial EM algorithm requires way less iterations to converge to an estimate than the Poisson estimator. Due to this, computation times are usually more than twice as fast.
 * The Multinomial EM algorithm allows for the incorporation of exactly observed states. Although possible with the Poisson EM algorithm as well, only a smooth approximation has been developed and is not incorporated in this package.
-* The estimates for the transition probabilities have been shown to be consistent for both methods in a simulation study (@GomonPutter2024).
+* The estimates for the transition probabilities have been shown to be consistent for both methods in a simulation study (@GomonPutter2025).
 
 For most users, it should suffice to choose the appropriate method as follows:
 
@@ -451,7 +451,7 @@ Let us simulate data from an illness-death model where the transition intensitie
 distribution. This can be achieved using the `sim_id_weib()` function. The function requires the definition of an extra 
 function which indicates at what times the simulated subjects are to be observed. Additionally, we need to choose a 
 shape and scale parameter for the Weibull distribution for each of the three possible transitions. We specify these through 
-the `shape` and `scale` arguments respectively. We choose the shape and scale parameters similarly to @GomonPutter2024.
+the `shape` and `scale` arguments respectively. We choose the shape and scale parameters similarly to @GomonPutter2025.
 ```{r simdatinhomogeneous}
 #When do we observe the subjects? n_obs times with uniform inter observation times
 eval_times <- function(n_obs, stop_time){

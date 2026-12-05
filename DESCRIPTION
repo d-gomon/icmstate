@@ -1,7 +1,7 @@
 Package: icmstate
 Type: Package
 Title: Interval Censored Multi-State Models
-Version: 0.2.0
+Version: 1.0.0
 Authors@R: c(
   person("Daniel", "Gomon", email = "dgstatsoft@gmail.com", role = c("aut", "cre"),
   comment = c(ORCID = "0000-0001-9011-3743")),
@@ -9,7 +9,7 @@ Authors@R: c(
   comment = c(ORCID = "0000-0001-5395-1422")))
 Maintainer: Daniel Gomon <dgstatsoft@gmail.com>
 Description: Allows for the non-parametric estimation of transition intensities in interval-censored
-    multi-state models using the approach of Gomon and Putter (2024) <doi:10.48550/arXiv.2409.07176> or 
+    multi-state models using the approach of Gomon and Putter (2025) <doi:10.1002/sim.70225> or 
     Gu et al. (2023) <doi:10.1093/biomet/asad073>.
 License: GPL (>= 2)
 Imports: 
@@ -34,6 +34,6 @@ Suggests:
     bookdown,
     latex2exp
 Config/testthat/edition: 3
-RoxygenNote: 7.3.2
 Encoding: UTF-8
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.2

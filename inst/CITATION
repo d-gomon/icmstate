@@ -1,0 +1,11 @@
+bibentry(
+  bibtype  = "Article",
+  title    = "Nonparametric Estimation of Transition Intensities in Interval-Censored Markov Multistate Models Without Loops",
+  author   = "Gomon, D. and Putter H.",
+  journal  = "Statistics in Medicine",
+  year     = "2025",
+  volume   = "44",
+  number   = "18-19",
+  pages    = "e70225",
+  doi      = "10.1002/sim.70225"
+)

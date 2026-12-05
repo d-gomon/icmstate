@@ -14,7 +14,7 @@
 #' @param tmat A transition matrix as created by \code{\link[mstate:transMat]{transMat}}
 #' @param method Which method should be used for the EM algorithm. Choices are 
 #' \code{c("multinomial", "poisson")}, with multinomial the default. Multinomial 
-#' will use the EM algorithm described in Gomon and Putter (2024) and Poisson
+#' will use the EM algorithm described in Gomon and Putter (2025) and Poisson
 #' will use the EM algorithm described in Gu et al. (2023).
 #' @param inits Which distribution should be used to generate the initial estimates 
 #' of the intensities in the EM algorithm. One of c("equalprob", "unif", "beta"), 
@@ -152,7 +152,7 @@
 #' @references   
 #' D. Gomon and H. Putter, Non-parametric estimation of transition intensities 
 #' in interval censored Markov multi-state models without loops,
-#' arXiv, 2024, \doi{10.48550/arXiv.2409.07176}
+#' Statistics in Medicine, 2025, \doi{doi:10.1002/sim.70225}
 #' 
 #' Y. Gu, D. Zeng, G. Heiss, and D. Y. Lin, 
 #' Maximum likelihood estimation for semiparametric regression models with 

@@ -1,3 +1,8 @@
+# icmstate 1.0.0
+
+* Article published in [Statistics in Medicine](https://doi.org/10.1002/sim.70225). References updated.
+* Failing test due to dependency on msm simulation seed adjusted to be more robust.
+
 # icmstate 0.2.0
 
 * Introduced the smoothmsm() function - still in development
