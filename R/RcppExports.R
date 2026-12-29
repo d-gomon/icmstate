@@ -25,6 +25,10 @@ binary_search_larger <- function(v, data) {
     .Call(`_icmstate_binary_search_larger`, v, data)
 }
 
+multinomial_iteration_cpp <- function(hazard, intervals, index, from, to, n, h, k, threshold, final_step) {
+    .Call(`_icmstate_multinomial_iteration_cpp`, hazard, intervals, index, from, to, n, h, k, threshold, final_step)
+}
+
 #' Extract intensity matrices from msfit object
 #' 
 #' @param object List containing msfit object with elements: Haz (DataFrame) and trans (IntegerMatrix)

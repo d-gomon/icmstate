@@ -233,6 +233,14 @@ EM_multinomial <- function(gd, tmat, tmat2, inits, beta_params, support_manual, 
   llold <- -Inf
   d_old <- d
   Y_old <- Y
+  plan <- if(missing(exact) && n > 1L && K > 1L && identical(verbose, FALSE) &&
+             identical(remove_bins, FALSE) && identical(include_inf, FALSE) &&
+             identical(newmet, FALSE) && capabilities("long.double") &&
+             length(prob_tol) == 1L && is.finite(prob_tol) &&
+             identical(A$Haz$time, rep(taus, M)) &&
+             identical(A$Haz$trans, rep(seq_len(M), each = K))){
+    multinomial_intervals(gd_original, unique_id, taus, H)
+  }
   
   
   # Main Loop (over iterations) -----------------------------------------------
@@ -244,7 +252,11 @@ EM_multinomial <- function(gd, tmat, tmat2, inits, beta_params, support_manual, 
       final_step <- TRUE
     }
     ll <- 0 #Start with 0 value for likelihood
-    int_mats <- get_intensity_matrices(A)
+    step <- if(!is.null(plan) && identical(getOption("matprod"), "default")){
+      multinomial_iteration_cpp(A$Haz$Haz, plan$rows, plan$index, tmat2$from, tmat2$to,
+                                n, H, K, prob_tol, final_step)
+    }
+    if(is.null(step)) int_mats <- get_intensity_matrices(A)
     
     
     # Removing taus when they have 0 mass - IN PROGRESS IN PROGRESS
@@ -267,7 +279,11 @@ EM_multinomial <- function(gd, tmat, tmat2, inits, beta_params, support_manual, 
     
     #* Loop over subjects ------------------------------------------------------
     
-    for (i in 1:n) { # all subjects
+    if(!is.null(step)){
+      d <- step$d
+      Y <- step$Y
+      for(term in log(step$prob)) ll <- ll + term
+    } else for (i in 1:n) { # all subjects
       gdi <- subset(gd_original, id==unique_id[i])
       ni <- nrow(gdi)-1
       
@@ -568,9 +584,11 @@ EM_multinomial <- function(gd, tmat, tmat2, inits, beta_params, support_manual, 
     #If we would violate the conditions, we need to re-adjust the hazards in this step
     
     #Initiate mu_g matrix with rows representing states and columns representing times (taus)
-    mu_g <- matrix(NA, nrow = H, ncol = K)
+    mu_g <- if(!is.null(step)) step$mu else matrix(NA, nrow = H, ncol = K)
     #We need to have mu_g^k = sum_{h \leftarrow g} d_{gh}^k - Y_g^k
-    for(g in 1:H){ #For each state g
+    if(!is.null(step)){
+      KKT_violated <- KKT_violated + step$violations
+    } else for(g in 1:H){ #For each state g
       trans_t <- which(tmat2$from == g) #Which direct transitions start in g?
       #We calculate sum_{h \leftarrow g} d_{gh}^k resulting in a vector of length K
       sum_d <- apply(d[, ,trans_t], 2, sum)
@@ -601,35 +619,39 @@ EM_multinomial <- function(gd, tmat, tmat2, inits, beta_params, support_manual, 
     }
     
     
-    #* Initiate + Assign new estimates -----------------------------------------
-    
-    #--------------------------------Initiate new estimates--------------------------#
-    newA <- list(Haz = data.frame(time=rep(taus, M), Haz=rep(0,M),
-                                  trans=rep(1:M, rep(K,M))),
-                 trans = tmat)
-    attr(newA, "class") <- "msfit"
-    
-    #-----------------------------Check whether anything can be set to zero----------#
-    small_probs_d <- which(d < prob_tol)
-    small_probs_Y <- which(Y < prob_tol)
-    
-    if(length(small_probs_d) != 0){
-      d[small_probs_d] <- 0
+    if(!is.null(step)){
+      newA <- A
+      newA$Haz$Haz <- step$hazard
+    } else {
+      #* Initiate + Assign new estimates -----------------------------------------
+
+      #--------------------------------Initiate new estimates--------------------------#
+      newA <- list(Haz = data.frame(time=rep(taus, M), Haz=rep(0,M),
+                                    trans=rep(1:M, rep(K,M))),
+                   trans = tmat)
+      attr(newA, "class") <- "msfit"
+
+      #-----------------------------Check whether anything can be set to zero----------#
+      small_probs_d <- which(d < prob_tol)
+      small_probs_Y <- which(Y < prob_tol)
+
+      if(length(small_probs_d) != 0){
+        d[small_probs_d] <- 0
+      }
+      if(length(small_probs_Y) != 0){
+        Y[small_probs_Y] <- 0
+      }
+
+
+
+      #-------------------------------Assign new estimates-----------------------------#
+      for (m in 1:M) {
+        g <- tmat2$from[m]
+        agh <- apply(d[,,m], 2, sum) / (apply(Y[,,g], 2, sum) + mu_g[g, ]) #mu_g = 0 when no violation
+        agh[is.na(agh)] <- 0
+        newA$Haz$Haz[newA$Haz$trans==m] <- cumsum(agh)
+      }
     }
-    if(length(small_probs_Y) != 0){
-      Y[small_probs_Y] <- 0
-    }
-    
-    
-    
-    #-------------------------------Assign new estimates-----------------------------#
-    for (m in 1:M) {
-      g <- tmat2$from[m]
-      agh <- apply(d[,,m], 2, sum) / (apply(Y[,,g], 2, sum) + mu_g[g, ]) #mu_g = 0 when no violation
-      agh[is.na(agh)] <- 0
-      newA$Haz$Haz[newA$Haz$trans==m] <- cumsum(agh)
-    }
-    
     #browser()
     
     
@@ -753,6 +775,24 @@ EM_multinomial <- function(gd, tmat, tmat2, inits, beta_params, support_manual, 
   return(out)
 }
 
+multinomial_intervals <- function(gd, unique_id, taus, H){
+  if(!identical(class(gd), "data.frame") || anyNA(gd) ||
+     any(vapply(gd, is.object, logical(1))) || any(!is.finite(gd$time)) ||
+     any(!gd$state %in% seq_len(H))) return(NULL)
 
+  id <- match(gd$id, unique_id)
+  if(any(tabulate(id, length(unique_id)) < 2L)) return(NULL)
+  idx <- order(id)
+  subject <- id[idx]
+  time <- gd$time[idx]
+  state <- as.integer(gd$state[idx])
+  grid <- match(time, c(0, taus)) - 1L
+  j <- which(diff(subject) == 0L)
+  if(anyNA(grid) || any(grid[j] >= grid[j+1L])) return(NULL)
 
-
+  intervals <- cbind(subject = subject[j], left = grid[j], right = grid[j+1L],
+                     a = state[j], b = state[j+1L])
+  # Adjacent intervals share products without retaining all products for the grid.
+  idx <- order(intervals[,2], intervals[,3], intervals[,4], intervals[,5])
+  list(rows = intervals[idx,,drop = FALSE], index = idx)
+}
