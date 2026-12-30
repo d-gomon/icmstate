@@ -35,6 +35,25 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// multinomial_iteration_cpp
+SEXP multinomial_iteration_cpp(NumericVector hazard, IntegerMatrix intervals, IntegerVector index, IntegerVector from, IntegerVector to, int n, int h, int k, double threshold, bool final_step);
+RcppExport SEXP _icmstate_multinomial_iteration_cpp(SEXP hazardSEXP, SEXP intervalsSEXP, SEXP indexSEXP, SEXP fromSEXP, SEXP toSEXP, SEXP nSEXP, SEXP hSEXP, SEXP kSEXP, SEXP thresholdSEXP, SEXP final_stepSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type hazard(hazardSEXP);
+    Rcpp::traits::input_parameter< IntegerMatrix >::type intervals(intervalsSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type index(indexSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type from(fromSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type to(toSEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< int >::type h(hSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< double >::type threshold(thresholdSEXP);
+    Rcpp::traits::input_parameter< bool >::type final_step(final_stepSEXP);
+    rcpp_result_gen = Rcpp::wrap(multinomial_iteration_cpp(hazard, intervals, index, from, to, n, h, k, threshold, final_step));
+    return rcpp_result_gen;
+END_RCPP
+}
 // get_intensity_matrices_cpp
 List get_intensity_matrices_cpp(const List& object);
 RcppExport SEXP _icmstate_get_intensity_matrices_cpp(SEXP objectSEXP) {
@@ -64,6 +83,7 @@ END_RCPP
 static const R_CallMethodDef CallEntries[] = {
     {"_icmstate_binary_search_larger_equal", (DL_FUNC) &_icmstate_binary_search_larger_equal, 2},
     {"_icmstate_binary_search_larger", (DL_FUNC) &_icmstate_binary_search_larger, 2},
+    {"_icmstate_multinomial_iteration_cpp", (DL_FUNC) &_icmstate_multinomial_iteration_cpp, 10},
     {"_icmstate_get_intensity_matrices_cpp", (DL_FUNC) &_icmstate_get_intensity_matrices_cpp, 1},
     {"_icmstate_probtrans_D_cpp", (DL_FUNC) &_icmstate_probtrans_D_cpp, 4},
     {NULL, NULL, 0}
